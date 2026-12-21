@@ -151,7 +151,7 @@
     <!-- Halaman Ujian -->
     <main id="screen-exam" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-24">
         <!-- Tab Bagian -->
-        <div id="section-tabs" class="flex items-center gap-2 mb-4 overflow-x-auto"></div>
+        <div id="section-tabs" class="flex items-center gap-1 mb-2 overflow-x-auto"></div>
 
         <!-- Layout Navigator Kiri Menurun + Kartu Soal -->
         <div class="flex flex-col sm:flex-row items-start gap-3">
@@ -574,7 +574,7 @@
                         cls = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
                     }
                     return `
-                        <button type="button" data-sec="${idx}" ${isLocked ? 'disabled' : ''} class="jp-text shrink-0 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">
+                        <button type="button" data-sec="${idx}" ${isLocked ? 'disabled' : ''} class="jp-text shrink-0 px-2.5 py-2 rounded-l border text-xs sm:text-sm font-bold transition ${cls}">
                             ${sec.title}
                         </button>
                     `;
