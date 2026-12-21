@@ -265,7 +265,14 @@
                     answer: 2,
                     explain: 'Gambar menunjukkan kawasan pedesaan asri dengan fasilitas umum yang cukup lengkap, serta jalan-jalan yang sudah diubah menjadi jalan aspal abu-abu lengkap dengan marka garis putih (あつい / atsui), ditulis 暑い.'
                 },
-                { id: 4, section: 0, prompt: 'Isi pada bagian (    ) dengan jawaban yang tepat.<div class="mt-0.1 p-1 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">ちょっと 道に（　　　）、おくれます。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight"></div>', options: ['まがって', 'わすれて', 'まよって', 'わたって'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
+                {
+                    id: 4,
+                    section: 0,
+                    prompt: '<span class="text-xs font-normal text-slate-500">Isi pada bagian (    ) dengan jawaban yang tepat.</span><div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">ちょっと 道に（   ）、おくれます。</div>',
+                    options: ['まがって', 'わすれて', 'まよって', 'わたって'],
+                    answer: 1,
+                    explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.'
+                },
                 { id: 5, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">らいしゅう</u> の どようびに りょこうします。', options: ['先週', '来週', '今週', '毎週'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
                 { id: 6, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">らいしゅう</u> の どようびに りょこうします。', options: ['先週', '来週', '今週', '毎週'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
                 { id: 7, section: 0, prompt: 'としょかんで ほんを <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">かります</u>。', options: ['貸します', '返します', '借ります', '売ります'], answer: 2, explain: 'かります (karimasu) berarti meminjam, ditulis 借ります.' },
