@@ -851,10 +851,9 @@
                     </div>
 
                     ${audioBlock}
+                    <p class="jp-text text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${q.prompt}</p>
 
                     ${q.imageSvg ? `<div class="flex justify-center py-2">${q.imageSvg}</div>` : ''}
-
-                    <p class="jp-text text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${q.prompt}</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         ${q.options.map((opt, idx) => {
