@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi JFT-Basic A2 CBT</title>
+
+    <!-- Meta Tag Open Graph untuk Preview Gambar & Judul di WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Simulasi Ujian JFT-Basic A2 CBT">
+    <meta property="og:description" content="Latihan berbasis komputer (CBT) JFT-Basic A2 lengkap dengan 4 bagian soal, audio Chokai, dan evaluasi kelulusan.">
+    <meta property="og:url" content="https://simulasi-jft-basic-a2.isamuhisham.workers.dev/">
+    <meta property="og:image" content="https://simulasi-jft-basic-a2.isamuhisham.workers.dev/foto/cover.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .jp-text {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+        }
+        /* Cegah copy-paste di area simulasi (kecuali input nama) */
+        .no-copy:not(input):not(textarea) {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        /* Animasi gelombang audio Chokai */
+        @keyframes audioBar {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+        .audio-wave.playing span {
+            animation: audioBar 0.8s ease-in-out infinite;
+        }
+        .audio-wave.playing span:nth-child(2) { animation-delay: 0.15s; }
+        .audio-wave.playing span:nth-child(3) { animation-delay: 0.3s; }
+        .audio-wave.playing span:nth-child(4) { animation-delay: 0.45s; }
+    </style>
+    <script>
+        function showRuntimeError(msg, detail) {
+            try {
+                var mount = function () {
+                    var box = document.getElementById('runtime-error-banner');
+                    if (!box) {
+                        box = document.createElement('div');
+                        box.id = 'runtime-error-banner';
+                        box.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:16px;font-family:Inter,sans-serif;font-size:13px;overflow:auto;max-height:80vh;';
+                        document.body.appendChild(box);
+                    }
+                    box.innerHTML = '<strong>Terjadi kesalahan skrip:</strong><br>' + msg + (detail ? '<div style="margin-top:6px;font-size:12px;opacity:.85;">' + detail + '</div>' : '');
+                };
+                if (document.body) {
+                    mount();
+                } else {
+                    document.addEventListener('DOMContentLoaded', mount, { once: true });
+                }
+            } catch (_) {}
+        }
+        window.addEventListener('error', function (e) {
+            showRuntimeError(e.message || 'Unknown error', 'baris ' + (e.lineno || '?'));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+            var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
+            showRuntimeError(reason, 'Promise Rejection');
+        });
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen no-copy">
+
+    <!-- Toast / Notifikasi -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-lg border border-slate-700"></div>
+
+    <!-- Header CBT -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Badge Simulasi kecil sejajar rapat di atas JFT -->
+                <div class="inline-grid grid-rows-[auto_auto] gap-0.5 justify-items-center bg-emerald-700 text-white px-2 py-1 rounded-lg shadow-sm">
+                    <span class="text-[7px] font-semibold leading-none tracking-normal uppercase text-emerald-100">Simulasi</span>
+                    <span class="text-sm font-extrabold leading-none tracking-normal">JFT</span>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">JFT-Basic A2 CBT</h1>
+                    <p id="header-participant" class="text-xs text-slate-500">Mode Latihan Mandiri</p>
+                </div>
+            </div>
+
+            <div id="exam-hud" class="hidden items-center gap-2 sm:gap-3">
+                <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold tabular-nums">
+                    <span id="timer-display">60:00</span>
+                </div>
+                <button id="btn-open-submit" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                    Kumpulkan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Halaman Awal -->
+    <main id="screen-start" class="max-w-3xl mx-auto px-4 py-8 sm:py-12">
+        <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Simulasi Ujian<br>JFT-Basic A2</h2>
+                <p class="text-sm text-slate-600">
+                    Latihan berbasis komputer dengan pembagian bagian resmi, audio simulasi <em>Chokai</em>, dan evaluasi kelulusan.
+                </p>
+            </div>
+
+            <div class="space-y-3 text-center">
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-lg font-bold text-emerald-800">60 menit</div>
+                    <div class="text-xs text-slate-500">Waktu Mengerjakan</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-lg font-bold text-emerald-800">4 Bagian (48 Soal)</div>
+                    <div class="jp-text text-xs sm:text-sm text-slate-600 mt-0.5">文字・語彙 - 会話・表現 - 聴解 - 読解</div>
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+                <h3 class="text-sm font-bold text-amber-900">Perhatian:</h3>
+                <ul class="text-xs sm:text-sm text-amber-900/90 list-disc pl-5 space-y-1">
+                    <li>Setelah pindah ke bagian berikutnya, Anda tidak dapat kembali ke bagian sebelumnya.</li>
+                    <li>Bagian 聴解 (Chokai) hanya bisa didengarkan dua kali.</li>
+                    <li>Modal konfirmasi akan menampilkan jumlah soal yang belum terjawab sebelum berpindah bagian atau mengumpulkan ujian.</li>
+                </ul>
+            </div>
+
+            <div class="space-y-2">
+                <label for="participant-name" class="block text-sm font-semibold text-slate-700">Nama Peserta <span class="text-rose-600">*</span></label>
+                <input id="participant-name" type="text" required placeholder="Masukkan nama lengkap Anda" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                <p id="name-error" class="hidden text-xs font-medium text-rose-600">Nama peserta wajib diisi sebelum memulai ujian.</p>
+            </div>
+
+            <button id="btn-start-exam" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition">
+                Mulai Ujian
+            </button>
+        </div>
+    </main>
+
+    <!-- Halaman Ujian -->
+    <main id="screen-exam" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-24">
+        <!-- Tab Bagian -->
+        <div id="section-tabs" class="flex items-center gap-2 mb-4 overflow-x-auto"></div>
+
+        <!-- Layout Navigator Kiri Menurun + Kartu Soal -->
+        <div class="flex flex-col sm:flex-row items-start gap-3">
+            <!-- Navigator Nomor Soal (Kecil & Menurun di Kiri) -->
+            <aside class="w-full sm:w-auto shrink-0 bg-white rounded-xl border border-emerald-100 p-2 shadow-sm">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1 hidden sm:block">No.</div>
+                <div id="question-number-nav" class="flex flex-row sm:flex-col flex-wrap gap-1 sm:max-h-[65vh] sm:overflow-y-auto sm:pr-0.5"></div>
+            </aside>
+
+            <!-- Kartu Soal -->
+            <section id="question-card" class="flex-1 w-full bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 sm:p-6 space-y-5"></section>
+        </div>
+    </main>
+
+    <!-- Bar Tombol Sebelumnya / Berikutnya Selalu di Bawah -->
+    <div id="bottom-nav-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-emerald-100 shadow-md">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <button id="btn-prev" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 transition">
+                Sebelumnya
+            </button>
+            <button id="btn-next" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                Berikutnya
+            </button>
+        </div>
+    </div>
+
+    <!-- Halaman Hasil -->
+    <main id="screen-result" class="hidden max-w-4xl mx-auto px-4 py-8 space-y-6">
+        <div id="result-summary-card" class="rounded-2xl border-2 p-6 sm:p-8 text-center shadow-sm space-y-2 transition-colors">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-80">Hasil Simulasi JFT-Basic A2</p>
+            <h2 id="result-participant" class="text-xl font-bold"></h2>
+            <div id="result-score" class="text-4xl sm:text-5xl font-extrabold tabular-nums">250/250</div>
+            <div id="result-percent" class="text-xl font-bold tabular-nums">100%</div>
+            <div id="result-status" class="inline-flex items-center px-4 py-1 rounded-full text-sm font-extrabold tracking-wide mt-1">Lulus</div>
+        </div>
+
+        <div id="result-breakdown" class="flex flex-col gap-2.5"></div>
+
+        <div class="flex justify-center">
+            <button id="btn-retry" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                Ulangi Simulasi
+            </button>
+        </div>
+
+        <div id="result-review-header" class="hidden flex items-center justify-between gap-3 pt-2">
+            <h3 id="result-review-title" class="text-lg font-bold text-slate-900">Pembahasan Soal</h3>
+            <button id="btn-close-review" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                Tutup
+            </button>
+        </div>
+
+        <div id="result-review" class="hidden space-y-3"></div>
+    </main>
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                    Batal
+                </button>
+                <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+                    Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Web app URL dari Google Apps Script
+            const SPREADSHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzyCCEciTayZx_iLMU8eR5M5lsEOf8X4gkAfh9bfCVreWqOM4Lp7rX80VDwNQX7CIah/exec';
+
+            const SECTIONS = [
+                { id: 'goi', title: '文字・語彙', count: 12 },
+                { id: 'kaiwa', title: '会話・表現', count: 12 },
+                { id: 'chokai', title: '聴解', count: 12 },
+                { id: 'dokkai', title: '読解', count: 12 }
+            ];
+
+            const QUESTIONS = [
+                // 文字・語彙 (15 soal: nomor 1-5 soal gambar)
+                {
+                    id: 1,
+                    section: 0,
+                    imageSvg: `<img src="foto/soal-1.jpg" alt="Ilustrasi soal 1" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-1.jpg';" class="w-full max-w-xs h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">`,
+                    prompt: 'えを みて、ただしい ことばを えらんで ください。',
+                    options: ['電車', '自動車', '飛行機', '自転車'],
+                    answer: 0,
+                    explain: 'Gambar menunjukkan kereta listrik (でんしゃ / densha), ditulis 電車.'
+                },
+                {
+                    id: 2,
+                    section: 0,
+                    imageSvg: `<img src="foto/soal-2.jpg" alt="Ilustrasi soal 2" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-2.jpg';" class="w-full max-w-xs h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">`,
+                    prompt: 'えを みて、ただしい ことばを えらんで ください。',
+                    options: ['茶', '水', '酒', '湯'],
+                    answer: 1,
+                    explain: 'Gambar menunjukkan air minum (みず / mizu), ditulis 水.'
+                },
+                {
+                    id: 3,
+                    section: 0,
+                    imageSvg: `<img src="foto/soal-3.jpg" alt="Ilustrasi soal 3" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-3.jpg';" class="w-full max-w-xs h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">`,
+                    prompt: 'えを みて、ただしい ことばを えらんで ください。',
+                    options: ['寒い', '涼しい', '暑い', '暖かい'],
+                    answer: 2,
+                    explain: 'Gambar matahari terik dan termometer 35°C menunjukkan cuaca panas (あつい / atsui), ditulis 暑い.'
+                },
+                {
+                    id: 4,
+                    section: 0,
+                    imageSvg: `<img src="foto/soal-4.jpg" alt="Ilustrasi soal 4" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-4.jpg';" class="w-full max-w-xs h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">`,
+                    prompt: 'えを みて、ただしい ことばを えらんで ください。',
+                    options: ['見ます', '行きます', '買います', '会います'],
+                    answer: 3,
+                    explain: 'Gambar menunjukkan dua orang saling bertemu dan menyapa (あいます / aimasu), ditulis 会います.'
+                },
+                {
+                    id: 5,
+                    section: 0,
+                    imageSvg: `<img src="foto/soal-5.jpg" alt="Ilustrasi soal 5" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-5.jpg';" class="w-full max-w-xs h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">`,
+                    prompt: 'えを みて、ただしい ことばを えらんで ください。',
+                    options: ['道', '門', '店', '町'],
+                    answer: 0,
+                    explain: 'Gambar menunjukkan jalan (みち / michi), ditulis 道.'
+                },
+                { id: 6, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">らいしゅう</u> の どようびに りょこうします。', options: ['先週', '来週', '今週', '毎週'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
+                { id: 7, section: 0, prompt: 'としょかんで ほんを <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">かります</u>。', options: ['貸します', '返します', '借ります', '売ります'], answer: 2, explain: 'かります (karimasu) berarti meminjam, ditulis 借ります.' },
+                { id: 8, section: 0, prompt: 'へやが <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">くらい</u> ですから、でんきを つけましょう。', options: ['明るい', '広い', '狭い', '暗い'], answer: 3, explain: 'くらい (kurai) berarti gelap, ditulis 暗い.' },
+                { id: 9, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">しごと</u> が おわってから、ごはんを たべます。', options: ['仕事', '食事', '用事', '火事'], answer: 0, explain: 'しごと (shigoto) berarti pekerjaan, ditulis 仕事.' },
+                { id: 10, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">びょういん</u> で くすりを もらいました。', options: ['銀行', '病院', '美容院', '郵便局'], answer: 1, explain: 'びょういん (byouin) berarti rumah sakit, ditulis 病院.' },
+                { id: 11, section: 0, prompt: 'この かばんは とても <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">かるい</u> です。', options: ['重い', '高い', '軽い', '安い'], answer: 2, explain: 'かるい (karui) berarti ringan, ditulis 軽い.' },
+                { id: 12, section: 0, prompt: 'あたらしい <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">ことば</u> を おぼえます。', options: ['歌', '声', '話', '言葉'], answer: 3, explain: 'ことば (kotoba) berarti kosakata/kata, ditulis 言葉.' },
+
+                // 会話・表現 (12 soal)
+                { id: 16, section: 1, prompt: 'A: いつも おせわに なって います。<br>B: （　　　）。', options: ['こちらこそ、よろしく おねがいします', 'どういたしまして', 'ごちそうさまでした', 'おやすみなさい'], answer: 0, explain: 'Balasan sopan untuk ucapan terima kasih atas kerja sama adalah こちらこそ、よろしくおねがいします.' },
+                { id: 17, section: 1, prompt: 'A: すみません、トイレは どこですか。<br>B: あの エレベーターの （　　　）に ありますよ。', options: ['あと', 'となり', 'まえ', 'あいだ'], answer: 1, explain: 'となり (di sebelah) paling alami untuk menunjukkan lokasi relatif terhadap lift.' },
+                { id: 18, section: 1, prompt: 'A: ちょっと さむいですね。<br>B: そうですね。（　　　）。', options: ['まどを あけましょうか', 'でんきを つけましょうか', 'エアコンを けしましょうか', 'ドアを あけましょうか'], answer: 2, explain: 'Saat terasa dingin, menawarkan untuk mematikan AC (エアコンを けしましょうか) adalah respons yang paling tepat.' },
+                { id: 19, section: 1, prompt: 'A: にほんごの べんきょうは どうですか。<br>B: むずかしいですが、（　　　）。', options: ['つまらないです', 'きらいです', 'ねむいです', 'おもしろいです'], answer: 3, explain: 'Kata sambung が (tetapi) menghubungkan hal sulit dengan hal positif: おもしろいです.' },
+                { id: 20, section: 1, prompt: 'A: きのうは ありがとうございました。<br>B: （　　　）。また あそびに きてくださいね。', options: ['いいえ、どういたしまして', 'すみません', 'いただきます', 'いってきます'], answer: 0, explain: 'Balasan untuk ありがとうございました adalah いいえ、どういたしまして.' },
+                { id: 21, section: 1, prompt: 'A: ここで しゃしんを とっても いいですか。<br>B: すみません、ここは （　　　）。', options: ['いいですよ', 'だめなんです', 'すきです', 'じょうずです'], answer: 1, explain: 'Kata すみません mengisyaratkan penolakan sopan: だめなんです.' },
+                { id: 22, section: 1, prompt: 'A: コーヒーは いかがですか。<br>B: ありがとうございます。（　　　）。', options: ['いってきます', 'おかえりなさい', 'いただきます', 'おつかれさまです'], answer: 2, explain: 'Saat menerima makanan/minuman, ucapkan いただきます.' },
+                { id: 23, section: 1, prompt: 'A: もう すぐ かいぎの じかんですよ。<br>B: あっ、ほんとうですね。（　　　）。', options: ['ゆっくり しましょう', 'かえりましょう', 'やすみましょう', 'いそぎましょう'], answer: 3, explain: 'Karena rapat hampir mulai, respons yang tepat adalah いそぎましょう (ayo bergegas).' },
+                { id: 24, section: 1, prompt: 'A: おさきに しつれいします。<br>B: （　　　）。', options: ['おつかれさまでした', 'はじめまして', 'おめでとうございます', 'おだいじに'], answer: 0, explain: 'Balasan untuk rekan yang pulang lebih dulu adalah おつかれさまでした.' },
+                { id: 25, section: 1, prompt: 'A: かぜを ひいて しまいました。<br>B: それは いけませんね。（　　　）。', options: ['おめでとうございます', 'おだいじに', 'いらっしゃいませ', 'ごめんください'], answer: 1, explain: 'Ucapan untuk orang yang sedang sakit adalah おだいじに (semoga lekas sembuh).' },
+                { id: 26, section: 1, prompt: 'A: この ケーキ、とても おいしいですね。<br>B: そうですか。（　　　）。', options: ['まずいです', 'にくいです', 'よかったら、もう ひとつ どうぞ', 'きらいです'], answer: 2, explain: 'Menawarkan tambahan kue secara sopan: よかったら、もうひとつどうぞ.' },
+                { id: 27, section: 1, prompt: 'A: あしたの テスト、がんばって ください。<br>B: はい、（　　　）。', options: ['どういたしまして', 'しつれいします', 'ごちそうさま', 'がんばります'], answer: 3, explain: 'Balasan untuk がんばってください adalah がんばります.' },
+
+                // 聴解 (11 soal)
+                { id: 28, section: 2, audioSrc: 'audio/chokai-28.m4a', audioText: '男の人と女の人が話しています。二人は何時に会いますか。女：あした、えきのまえで あいましょうか。男：いいですね。なんじに しますか。女：じゅうじは どうですか。男：じゅうじは ちょっと。じゅういちじに しませんか。女：はい、じゅういちじに しましょう。', prompt: 'ふたりは なんじに あいますか。', options: ['9時', '10時', '11時', '12時'], answer: 2, explain: 'Akhirnya mereka sepakat bertemu pukul 11 (じゅういちじに しましょう).' },
+                { id: 29, section: 2, audioSrc: 'audio/chokai-29.m4a', audioText: '店の人と客が話しています。客は何をいくつ買いますか。客：すみません、りんごを みっつと、みかんを ふたつ ください。店：はい、りんご みっつと みかん ふたつですね。', prompt: 'おきゃくさんは なにを かいますか。', options: ['りんご3つ、みかん2つ', 'りんご2つ、みかん3つ', 'りんご3つだけ', 'みかん2つだけ'], answer: 0, explain: 'Pembeli meminta りんごをみっつ (3 apel) dan みかんをふたつ (2 jeruk).' },
+                { id: 30, section: 2, audioSrc: 'audio/chokai-30.m4a', audioText: '会社で話しています。女の人はこれから何をしますか。男：たなかさん、このしりょうを コピーしてくれますか。女：はい、わかりました。すぐに やります。', prompt: 'おんなの ひとは これから なにを しますか。', options: ['電話をかける', 'コピーする', 'メールを送る', '買い物に行く'], answer: 1, explain: 'Tanaka diminta memfotokopi dokumen (このしりょうをコピーしてくれますか).' },
+                { id: 31, section: 2, audioSrc: 'audio/chokai-31.m4a', audioText: 'アナウンスを聞いてください。つぎの でんしゃは なんばんせんから でますか。まもなく にばんせんに、とうきょういきの でんしゃが まいります。', prompt: 'でんしゃは なんばんせんから でますか。', options: ['1番線', '3番線', '4番線', '2番線'], answer: 3, explain: 'Pengumuman menyebutkan にばんせん (peron nomor 2).' },
+                { id: 32, section: 2, audioSrc: 'audio/chokai-32.m4a', audioText: '男の人と女の人が話しています。男の人はどうやって会社へ行きますか。女：マイケルさんは まいにち バスで きますか。男：いいえ、ちかいですから、あるいて きます。', prompt: 'おとこの ひとは どうやって かいしゃへ いきますか。', options: ['歩いて行く', 'バスで行く', '電車で行く', '車で行く'], answer: 0, explain: 'Ia berjalan kaki (あるいて きます) karena jaraknya dekat.' },
+                { id: 33, section: 2, audioSrc: 'audio/chokai-33.m4a', audioText: '女の人が電話で話しています。今日のパーティーはどこでやりますか。女：あしたの パーティーですが、あめですから、こうえんじゃなくて、わたしの いえで やりましょう。', prompt: 'パーティーは どこで やりますか。', options: ['公園', '女の人の家', 'レストラン', '学校'], answer: 1, explain: 'Karena hujan, pesta dipindahkan ke rumah perempuan tersebut (わたしのいえで).' },
+                { id: 34, section: 2, audioSrc: 'audio/chokai-34.m4a', audioText: '店の中で話しています。男の人はいくら払いますか。男：このペンは いくらですか。女：ひゃくえん です。男：じゃあ、にっぽん ください。', prompt: 'おとこの ひとは いくら はらいますか。', options: ['100円', '150円', '200円', '300円'], answer: 2, explain: 'Satu pena 100 yen, ia membeli 2 batang (にっぽん), total 200 yen.' },
+                { id: 35, section: 2, audioSrc: 'audio/chokai-35.m4a', audioText: '先生と学生が話しています。宿題はいつ出しますか。先生：このしゅくだいは きんようびまでに だしてください。学生：はい、わかりました。', prompt: 'しゅくだいは いつまでに だしますか。', options: ['月曜日', '火曜日', '水曜日', '金曜日'], answer: 3, explain: 'Batas pengumpulan tugas adalah Jumat (きんようびまで).' },
+                { id: 36, section: 2, audioSrc: 'audio/chokai-36.m4a', audioText: '男の人が話しています。休みの日は何をしますか。男：わたしは やすみのひに よく としょかんで ほんを よみます。ときどき えいがも みます。', prompt: 'おとこの ひとは やすみの ひに よく なにを しますか。', options: ['本を読む', 'サッカーをする', 'りょうりをする', 'ねる'], answer: 0, explain: 'Ia sering membaca buku di perpustakaan (よくとしょかんでほんをよみます).' },
+                { id: 37, section: 2, audioSrc: 'audio/chokai-37.m4a', audioText: '病院で話しています。薬はいつ飲みますか。医者：このくすりは あさと よる、ごはんの あとに のんでください。', prompt: 'くすりは いつ のみますか。', options: ['ごはんの前', 'ごはんの後', 'ねる前', 'おきたとき'], answer: 1, explain: 'Dokter menginstruksikan minum obat setelah makan (ごはんのあとに).' },
+                { id: 38, section: 2, audioSrc: 'audio/chokai-38.m4a', audioText: '男の人と女の人が話しています。女の人の誕生日はいつですか。男：リンさんの たんじょうびは いつですか。女：はちがつ なのか です。', prompt: 'おんなの ひとの たんじょうびは いつですか。', options: ['7月8日', '8月8日', '8月7日', '7月7日'], answer: 2, explain: 'はちがつなのか berarti tanggal 7 Agustus (8月7日).' },
+
+                { id: 39, section: 2, audioSrc: 'audio/chokai-39.m4a', audioText: '会社で先生と学生が話しています。あしたの しゅうちゅうこうぎは なんじから ですか。先生：あしたは くじはんから はじめますから、くじじゅうごふんまでに きて ください。', prompt: 'あしたの こうぎは なんじから ですか。', options: ['9時', '9時30分', '10時', '10時30分'], answer: 1, explain: 'Guru menyebutkan kuliah dimulai pukul 9.30 (くじはんから はじめます).' },
+
+                // 読解 (12 soal)
+                {
+                    id: 40,
+                    section: 3,
+
+                    prompt: '保健センターのお知らせを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight"><strong>ノロウイルスに 気を つけましょう ー市の保健センター</strong><br><br>最近、ノロウイルスに よる 食中毒が ふえて います。カキ などの 貝を 生で 食べたり、よく 加熱しないで 食べたり すると、かんせんする ことが あります。かんせんすると、おなかが いたく なったり、はいたり します。<br><br><strong>よぼうの ために</strong><br>・料理の 前と トイレの あとは、せっけんで よく 手を あらいましょう。<br>・貝は 中まで よく 加熱して 食べましょう（85〜90度で 90秒 以上）。<br>・具合が 悪い ときは、料理を しないように しましょう。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">(1) ノロウイルスに かんせんする 原因は 何ですか。</div>',
+
+                    options: ['野菜を たくさん 食べる こと', '運動しない こと', '生の カキを 食べる こと', '水を 飲みすぎる こと'],
+
+                    answer: 2,
+
+                    explain: 'Teks menyebutkan bahwa memakan kerang seperti tiram mentah (カキなどの貝を生で食べたり) dapat menyebabkan infeksi norovirus.'
+                },
+
+                {
+                    id: 41,
+                    section: 3,
+
+                    prompt: '保健センターのお知らせを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight"><strong>ノロウイルスに 気を つけましょう ー市の保健センター</strong><br><br>最近、ノロウイルスに よる 食中毒が ふえて います。カキ などの 貝を 生で 食べたり、よく 加熱しないで 食べたり すると、かんせんする ことが あります。かんせんすると、おなかが いたく なったり、はいたり します。<br><br><strong>よぼうの ために</strong><br>・料理の 前と トイレの あとは、せっけんで よく 手を あらいましょう。<br>・貝は 中まで よく 加熱して 食べましょう（85〜90度で 90秒 以上）。<br>・具合が 悪い ときは、料理を しないように しましょう。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">(2) 正しい ものは どれですか。</div>',
+
+                    options: ['貝は 少し 加熱すれば いい', '具合が 悪い ときも 料理を して いい', 'トイレの あとは 水だけで いい', '料理の 前に せっけんで 手を あらう'],
+
+                    answer: 3,
+
+                    explain: 'Sesuai teks pencegahan: 料理の前とトイレのあとは、せっけんでよく手をあらいましょう.'
+                },
+
+                {
+                    id: 42,
+                    section: 3,
+
+                    prompt: 'メールを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">アリさん、<br>   きょうは いっしょに ひるごはんを たべませんか。12じに 1かいの ロビーで まって います。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">どこで あいますか。</div>',
+
+                    options: ['2かいの食堂', 'えきの前', '1かいのロビー', '3かいの部屋'],
+
+                    answer: 2,
+
+                    explain: 'Pengirim menunggu di lobi lantai 1 (1かいのロビー).'
+                },
+
+                {
+                    id: 43,
+                    section: 3,
+
+                    prompt: '掲示を見てください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「エレベーターが こしょうしています。かいだんを つかって ください。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">どういう いみですか。</div>',
+
+                    options: ['エレベーターを使ってください', '今日は入れません', '走ってください', 'エレベーターは使えません'],
+
+                    answer: 3,
+
+                    explain: 'エレベーターがこしょうしています artinya lift sedang rusak dan tidak bisa digunakan.'
+                },
+
+                {
+                    id: 44,
+                    section: 3,
+
+                    prompt: '日記を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">にちようび、かぞくと　こうえんで　サッカーを　しました。とても　たのしかったです。それから　レストランで　ラーメンを　たべました。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">にちようびに なにを しましたか。</div>',
+
+                    options: ['サッカーをして、ラーメンを食べた', 'えいがを見た', 'べんきょうした', 'かいものをした'],
+
+                    answer: 0,
+
+                    explain: 'Penulis bermain sepak bola lalu makan ramen di restoran.'
+                },
+
+                {
+                    id: 45,
+                    section: 3,
+
+                    prompt: '案内を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「この みせは 10じから 21じまで あいて います。やすみは すいようびです。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">すいようびに かいものが できますか。</div>',
+
+                    options: ['はい、できます', 'いいえ、できません', '10時だけできます', '21時だけできます'],
+
+                    answer: 1,
+
+                    explain: 'Hari Rabu (すいようび) toko libur.'
+                },
+
+                {
+                    id: 46,
+                    section: 3,
+
+                    prompt: 'メッセージを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「すずきさん、バスが おくれて います。10ぷんぐらい おくれます。ごめんなさい。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">いま どんな じょうきょうですか。</div>',
+
+                    options: ['バスは早いです', 'でんしゃが遅れています', 'バスが遅れています', 'もう着きました'],
+
+                    answer: 2,
+
+                    explain: 'Pesan menjelaskan bahwa bus terlambat sekitar 10 menit.'
+                },
+
+                {
+                    id: 47,
+                    section: 3,
+
+                    prompt: '説明を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「ごみを すてる ときは、もえるごみと もえないごみに わけて ください。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">ごみの すてかたは どうですか。</div>',
+
+                    options: ['ぜんぶ一緒に入れる', 'すててはいけない', '紙だけすてる', '2しゅるいに分ける'],
+
+                    answer: 3,
+
+                    explain: 'Sampah harus dipilah menjadi sampah yang bisa dibakar dan tidak bisa dibakar.'
+                },
+
+                {
+                    id: 48,
+                    section: 3,
+
+                    prompt: 'クーポンを見てください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「この けんを もって くると、コーヒーが 100えんびきに なります。4がつ30にちまで。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">コーヒーを 1ぱい 300えんで 買うとき、いくらですか。</div>',
+
+                    options: ['200円', '300円', '400円', '100円'],
+
+                    answer: 0,
+
+                    explain: 'Diskon 100 yen (100えんびき) dari 300 yen menjadi 200 yen.'
+                },
+
+                {
+                    id: 49,
+                    section: 3,
+
+                    prompt: '予定表を見てください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">げつようび：にほんご<br>かようび：りょうり<br>もくようび：えいご</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">もくようびは なにを しますか。</div>',
+
+                    options: ['日本語', '英語', '料理', 'スポーツ'],
+
+                    answer: 1,
+
+                    explain: 'Jadwal hari Kamis (もくようび) adalah bahasa Inggris (えいご).'
+                },
+
+                {
+                    id: 50,
+                    section: 3,
+
+                    prompt: 'メモを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「れいぞうこに プリンが あります。わたしの ですから、たべないで ください。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">プリンを たべても いいですか。</div>',
+
+                    options: ['はい、食べてください', '半分だけ食べてください', 'いいえ、食べてはいけません', 'わかりません'],
+
+                    answer: 2,
+
+                    explain: 'Pesan melarang memakan puding tersebut (たべないでください).'
+                },
+
+                {
+                    id: 51,
+                    section: 3,
+
+                    prompt: '手紙を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「らいげつ とうきょうへ いきます。ぜひ いっしょに ごはんを たべましょう。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">この ひとは いつ とうきょうへ いきますか。</div>',
+
+                    options: ['今月', '先月', '来年', '来月'],
+
+                    answer: 3,
+
+                    explain: 'らいげつ (raigetsu) berarti bulan depan.'
+                }
+            ];
+
+            const state = {
+                participant: '',
+                currentSection: 0,
+                currentQuestionIndex: 0,
+                answers: {},
+                lockedSections: new Set(),
+                audioPlays: {},
+                playingQuestionId: null,
+                activeAudioEl: null,
+                remainingSeconds: 60 * 60,
+                endTime: null,
+                timerId: null,
+                pendingAction: null
+            };
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(showToast._tid);
+                showToast._tid = setTimeout(() => el.classList.add('hidden'), 2600);
+            }
+
+            function getSectionQuestions(sectionIdx) {
+                return QUESTIONS.filter(q => q.section === sectionIdx);
+            }
+
+            function getTotalUnanswered() {
+                return QUESTIONS.filter(q => state.answers[q.id] === undefined).length;
+            }
+
+            function formatTime(totalSeconds) {
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function openModal(title, message, onConfirm) {
+                const modal = document.getElementById('confirm-modal');
+                if (!modal) return;
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                state.pendingAction = onConfirm;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('confirm-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                state.pendingAction = null;
+            }
+
+            function stopActiveAudio() {
+                try {
+                    if (state.activeAudioEl) {
+                        state.activeAudioEl.pause();
+                        state.activeAudioEl.currentTime = 0;
+                        state.activeAudioEl = null;
+                    }
+                } catch (_) {}
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (_) {}
+                state.playingQuestionId = null;
+            }
+
+            function switchSection(targetIdx) {
+                if (targetIdx === state.currentSection) return;
+                if (state.lockedSections.has(targetIdx)) {
+                    showToast('Bagian ini sudah dikunci dan tidak dapat dibuka kembali.');
+                    return;
+                }
+                const currentQs = getSectionQuestions(state.currentSection);
+                const unanswered = currentQs.filter(q => state.answers[q.id] === undefined).length;
+                const targetTitle = SECTIONS[targetIdx].title;
+                const msg = targetIdx > state.currentSection
+                    ? `Anda akan pindah ke bagian ${targetTitle}. Bagian sebelumnya akan dikunci dan tidak dapat diakses kembali.${unanswered > 0 ? ` Masih ada ${unanswered} soal belum terjawab di bagian ini.` : ''}`
+                    : `Yakin ingin pindah ke bagian ${targetTitle}?`;
+
+                openModal('Pindah Bagian', msg, () => {
+                    stopActiveAudio();
+                    if (targetIdx > state.currentSection) {
+                        for (let i = 0; i < targetIdx; i++) {
+                            state.lockedSections.add(i);
+                        }
+                    }
+                    state.currentSection = targetIdx;
+                    state.currentQuestionIndex = 0;
+                    renderExam();
+                });
+            }
+
+            function renderSectionTabs() {
+                const container = document.getElementById('section-tabs');
+                if (!container) return;
+                container.innerHTML = SECTIONS.map((sec, idx) => {
+                    const isActive = idx === state.currentSection;
+                    const isLocked = state.lockedSections.has(idx);
+                    let cls = 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300';
+                    if (isActive) {
+                        cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                    } else if (isLocked) {
+                        cls = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+                    }
+                    return `
+                        <button type="button" data-sec="${idx}" ${isLocked ? 'disabled' : ''} class="jp-text shrink-0 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${cls}">
+                            ${sec.title}
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('button[data-sec]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.sec);
+                        if (!state.lockedSections.has(idx)) {
+                            switchSection(idx);
+                        }
+                    });
+                });
+            }
+
+            function playChokaiAudio(q) {
+                const plays = state.audioPlays[q.id] || 0;
+                if (plays >= 2) {
+                    showToast('Batas pemutaran audio (2/2) sudah habis.');
+                    return;
+                }
+                if (state.playingQuestionId === q.id) return;
+
+                stopActiveAudio();
+                state.audioPlays[q.id] = plays + 1;
+                state.playingQuestionId = q.id;
+                renderQuestionCard();
+
+                if (q.audioSrc) {
+                    try {
+                        const audio = new Audio(q.audioSrc);
+                        audio.preload = 'auto';
+                        state.activeAudioEl = audio;
+                        audio.onended = () => {
+                            state.activeAudioEl = null;
+                            state.playingQuestionId = null;
+                            renderQuestionCard();
+                        };
+                        audio.onerror = () => {
+                            state.activeAudioEl = null;
+                            showToast('File audio tidak ditemukan, memakai suara TTS.');
+                            speakChokaiTTS(q);
+                        };
+                        audio.play().catch(() => {
+                            state.activeAudioEl = null;
+                            speakChokaiTTS(q);
+                        });
+                        return;
+                    } catch (_) {
+                        state.activeAudioEl = null;
+                    }
+                }
+
+                speakChokaiTTS(q);
+            }
+
+            function speakChokaiTTS(q) {
+                if (!('speechSynthesis' in window)) {
+                    state.playingQuestionId = null;
+                    renderQuestionCard();
+                    showToast('Browser tidak mendukung pemutaran audio TTS.');
+                    return;
+                }
+
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(q.audioText || '');
+                    utter.lang = 'ja-JP';
+                    utter.rate = 0.92;
+
+                    utter.onend = () => {
+                        state.playingQuestionId = null;
+                        renderQuestionCard();
+                    };
+                    utter.onerror = () => {
+                        state.playingQuestionId = null;
+                        renderQuestionCard();
+                        showToast('Gagal memutar audio.');
+                    };
+                    window.speechSynthesis.speak(utter);
+                } catch (_) {
+                    state.playingQuestionId = null;
+                    renderQuestionCard();
+                    showToast('Terjadi kesalahan saat memutar audio.');
+                }
+            }
+
+            function renderResultReview(sectionFilterIdx) {
+                const headerEl = document.getElementById('result-review-header');
+                const titleEl = document.getElementById('result-review-title');
+                const reviewEl = document.getElementById('result-review');
+                const list = typeof sectionFilterIdx === 'number'
+                    ? QUESTIONS.filter(q => q.section === sectionFilterIdx)
+                    : QUESTIONS;
+
+                titleEl.textContent = typeof sectionFilterIdx === 'number'
+                    ? `Pembahasan Soal • ${SECTIONS[sectionFilterIdx].title}`
+                    : 'Pembahasan Soal';
+
+                headerEl.classList.remove('hidden');
+                reviewEl.classList.remove('hidden');
+
+                reviewEl.innerHTML = list.map(q => {
+                    const userAns = state.answers[q.id];
+                    const isRight = userAns === q.answer;
+                    return `
+                        <div class="bg-white rounded-xl border ${isRight ? 'border-emerald-200' : 'border-rose-200'} p-4 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-500">${SECTIONS[q.section].title} • Soal #${q.id}</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? 'Benar' : 'Salah'}</span>
+                            </div>
+                            ${q.imageSvg ? `<div class="py-1">${q.imageSvg}</div>` : ''}
+                            <p class="jp-text text-sm font-semibold text-slate-900">${q.prompt}</p>
+                            <p class="text-xs text-slate-600">
+                                Jawaban Anda: <strong>${userAns !== undefined ? `${userAns + 1}. ${q.options[userAns]}` : 'Tidak dijawab'}</strong> •
+                                Kunci: <strong class="text-emerald-700">${q.answer + 1}. ${q.options[q.answer]}</strong>
+                            </p>
+                            <p class="text-xs text-slate-500">${q.explain}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function submitExam() {
+                clearInterval(state.timerId);
+                stopActiveAudio();
+
+                let correctTotal = 0;
+                const secStats = SECTIONS.map((sec, idx) => {
+                    const qs = getSectionQuestions(idx);
+                    const correct = qs.filter(q => state.answers[q.id] === q.answer).length;
+                    const pctSec = Math.round((correct / qs.length) * 100);
+                    correctTotal += correct;
+                    return { idx, title: sec.title, pct: pctSec };
+                });
+
+                const pct = Math.round((correctTotal / QUESTIONS.length) * 100);
+                const scaledScore = Math.round((correctTotal / QUESTIONS.length) * 250);
+                const passed = scaledScore >= 200;
+
+                document.getElementById('screen-exam').classList.add('hidden');
+                document.getElementById('bottom-nav-bar').classList.add('hidden');
+                document.getElementById('exam-hud').classList.add('hidden');
+                document.getElementById('exam-hud').classList.remove('flex');
+                document.getElementById('screen-result').classList.remove('hidden');
+
+                const card = document.getElementById('result-summary-card');
+                const statusEl = document.getElementById('result-status');
+
+                if (passed) {
+                    card.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 p-6 sm:p-8 text-center shadow-sm space-y-2';
+                    statusEl.className = 'inline-flex items-center px-4 py-1 rounded-full text-sm font-bold tracking-wide mt-1 bg-emerald-100 text-emerald-700 border border-emerald-200';
+                    statusEl.textContent = 'Lulus';
+                } else {
+                    card.className = 'rounded-2xl border border-rose-200 bg-rose-50/70 text-rose-800 p-6 sm:p-8 text-center shadow-sm space-y-2';
+                    statusEl.className = 'inline-flex items-center px-4 py-1 rounded-full text-sm font-bold tracking-wide mt-1 bg-rose-100 text-rose-700 border border-rose-200';
+                    statusEl.textContent = 'Belum Lulus';
+                }
+
+                document.getElementById('result-participant').textContent = state.participant || 'Peserta';
+                document.getElementById('result-score').textContent = `${scaledScore}/250`;
+                document.getElementById('result-percent').textContent = `${pct}%`;
+
+                if (SPREADSHEET_WEBHOOK_URL && !SPREADSHEET_WEBHOOK_URL.includes('XXXX')) {
+                    const breakdownObj = {};
+                    secStats.forEach(s => { breakdownObj[s.title] = s.pct; });
+
+                    const payload = JSON.stringify({
+                        participant: state.participant || 'Peserta',
+                        scaledScore,
+                        percent: pct,
+                        status: passed ? 'Lulus' : 'Belum Lulus',
+                        breakdown: breakdownObj
+                    });
+
+                    const url = `${SPREADSHEET_WEBHOOK_URL}?payload=${encodeURIComponent(payload)}&t=${Date.now()}`;
+                    const img = new Image();
+                    img.referrerPolicy = 'no-referrer';
+                    img.src = url;
+                    showToast('Hasil telah dikirim.');
+                }
+
+                const breakdownEl = document.getElementById('result-breakdown');
+                breakdownEl.innerHTML = secStats.map(s => `
+                    <button type="button" data-res-sec="${s.idx}" class="w-full flex items-center justify-between gap-4 bg-white hover:bg-emerald-50/60 active:scale-[0.99] rounded-xl border border-slate-200 hover:border-emerald-300 px-4 py-3 text-left transition">
+                        <span class="jp-text text-sm font-semibold text-slate-700 shrink-0 w-24">${s.title}</span>
+                        <div class="flex-1 flex items-center gap-3 min-w-0">
+                            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${s.pct}%"></div>
+                            </div>
+                            <span class="text-base font-bold text-slate-900 tabular-nums w-12 text-right shrink-0">${s.pct}%</span>
+                        </div>
+                    </button>
+                `).join('');
+
+                document.getElementById('result-review-header').classList.add('hidden');
+                const reviewEl = document.getElementById('result-review');
+                reviewEl.classList.add('hidden');
+                reviewEl.innerHTML = '';
+
+                breakdownEl.querySelectorAll('button[data-res-sec]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.resSec);
+                        renderResultReview(idx);
+                        document.getElementById('result-review-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+            }
+
+            function renderNumberNav() {
+                const nav = document.getElementById('question-number-nav');
+                const qs = getSectionQuestions(state.currentSection);
+                nav.innerHTML = qs.map((q, idx) => {
+                    const isCurrent = idx === state.currentQuestionIndex;
+                    const isAnswered = state.answers[q.id] !== undefined;
+                    let cls = 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-400';
+                    if (isCurrent) {
+                        cls = 'bg-emerald-600 text-white border-emerald-600 font-bold';
+                    } else if (isAnswered) {
+                        cls = 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold';
+                    }
+                    return `
+                        <button type="button" data-qidx="${idx}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border text-xs tabular-nums transition ${cls}">
+                            ${idx + 1}
+                        </button>
+                    `;
+                }).join('');
+
+                nav.querySelectorAll('button[data-qidx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.currentQuestionIndex = Number(btn.dataset.qidx);
+                        renderExam();
+                    });
+                });
+            }
+
+            function renderQuestionCard() {
+                const card = document.getElementById('question-card');
+                const qs = getSectionQuestions(state.currentSection);
+                const q = qs[state.currentQuestionIndex];
+                const sec = SECTIONS[state.currentSection];
+                const selected = state.answers[q.id];
+                const plays = state.audioPlays[q.id] || 0;
+                const isPlaying = state.playingQuestionId === q.id;
+
+                let audioBlock = '';
+                if (sec.id === 'chokai') {
+                    audioBlock = `
+                        <div class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <button type="button" id="btn-play-audio" ${plays >= 2 || isPlaying ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold transition">
+                                <span>${isPlaying ? 'Memutar...' : 'Putar'}</span>
+                            </button>
+                            <span class="text-xs font-bold text-emerald-900 tabular-nums">${plays}/2</span>
+                            <div class="audio-wave ${isPlaying ? 'playing' : ''} flex items-end gap-0.5 h-5 ml-1">
+                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-sm font-extrabold flex items-center justify-center shrink-0 tabular-nums">
+                            ${state.currentQuestionIndex + 1}
+                        </span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                            ${sec.title}
+                        </span>
+                    </div>
+
+                    ${audioBlock}
+
+                    ${q.imageSvg ? `<div class="flex justify-center py-2">${q.imageSvg}</div>` : ''}
+
+                    <p class="jp-text text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">${q.prompt}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${q.options.map((opt, idx) => {
+                            const active = selected === idx;
+                            return `
+                                <button type="button" data-opt="${idx}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-left transition ${active ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600' : 'bg-white border-slate-200 hover:border-emerald-300'}">
+                                    <span class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${idx + 1}</span>
+                                    <span class="jp-text text-xs sm:text-sm text-slate-800">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                card.querySelectorAll('button[data-opt]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.answers[q.id] = Number(btn.dataset.opt);
+                        renderExam();
+                    });
+                });
+
+                const playBtn = document.getElementById('btn-play-audio');
+                if (playBtn) {
+                    playBtn.addEventListener('click', () => playChokaiAudio(q));
+                }
+            }
+
+            function renderExam() {
+                renderSectionTabs();
+                renderNumberNav();
+                renderQuestionCard();
+
+                const qs = getSectionQuestions(state.currentSection);
+                const prevBtn = document.getElementById('btn-prev');
+                const nextBtn = document.getElementById('btn-next');
+                if (prevBtn) {
+                    prevBtn.disabled = state.currentQuestionIndex === 0;
+                }
+                if (nextBtn) {
+                    if (state.currentQuestionIndex < qs.length - 1) {
+                        nextBtn.textContent = 'Berikutnya';
+                    } else if (state.currentSection < SECTIONS.length - 1) {
+                        nextBtn.textContent = `Ke ${SECTIONS[state.currentSection + 1].title}`;
+                    } else {
+                        nextBtn.textContent = 'Kumpulkan';
+                    }
+                }
+            }
+
+            function updateTimerFromClock() {
+                if (!state.endTime) return;
+                const secsLeft = Math.ceil((state.endTime - Date.now()) / 1000);
+                state.remainingSeconds = Math.max(0, secsLeft);
+                const timerEl = document.getElementById('timer-display');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.remainingSeconds);
+                }
+                if (state.remainingSeconds <= 0) {
+                    state.endTime = null;
+                    submitExam();
+                }
+            }
+
+            function startExam() {
+                const nameEl = document.getElementById('participant-name');
+                const errorEl = document.getElementById('name-error');
+                const nameInput = nameEl.value.trim();
+
+                if (!nameInput) {
+                    if (errorEl) errorEl.classList.remove('hidden');
+                    nameEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+                    nameEl.focus();
+                    showToast('Nama peserta wajib diisi!');
+                    return;
+                }
+
+                if (errorEl) errorEl.classList.add('hidden');
+                nameEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
+                state.participant = nameInput;
+                state.currentSection = 0;
+                state.currentQuestionIndex = 0;
+                state.answers = {};
+                state.lockedSections = new Set();
+                state.audioPlays = {};
+                state.playingQuestionId = null;
+                state.remainingSeconds = 60 * 60;
+                state.endTime = Date.now() + state.remainingSeconds * 1000;
+
+                document.getElementById('header-participant').textContent = state.participant;
+                document.getElementById('screen-start').classList.add('hidden');
+                document.getElementById('screen-result').classList.add('hidden');
+                document.getElementById('screen-exam').classList.remove('hidden');
+                document.getElementById('bottom-nav-bar').classList.remove('hidden');
+                document.getElementById('exam-hud').classList.remove('hidden');
+                document.getElementById('exam-hud').classList.add('flex');
+
+                updateTimerFromClock();
+                clearInterval(state.timerId);
+                state.timerId = setInterval(updateTimerFromClock, 1000);
+
+                renderExam();
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && state.endTime) {
+                        updateTimerFromClock();
+                    }
+                });
+                window.addEventListener('focus', () => {
+                    if (state.endTime) {
+                        updateTimerFromClock();
+                    }
+                });
+
+                document.getElementById('participant-name').addEventListener('input', () => {
+                    const nameEl = document.getElementById('participant-name');
+                    const errorEl = document.getElementById('name-error');
+                    if (nameEl.value.trim()) {
+                        if (errorEl) errorEl.classList.add('hidden');
+                        nameEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+                    }
+                });
+
+                document.getElementById('btn-start-exam').addEventListener('click', startExam);
+                document.getElementById('btn-retry').addEventListener('click', startExam);
+                document.getElementById('btn-close-review').addEventListener('click', () => {
+                    document.getElementById('result-review-header').classList.add('hidden');
+                    document.getElementById('result-review').classList.add('hidden');
+                });
+
+                document.getElementById('btn-prev').addEventListener('click', () => {
+                    if (state.currentQuestionIndex > 0) {
+                        state.currentQuestionIndex -= 1;
+                        renderExam();
+                    }
+                });
+
+                document.getElementById('btn-next').addEventListener('click', () => {
+                    const qs = getSectionQuestions(state.currentSection);
+                    if (state.currentQuestionIndex < qs.length - 1) {
+                        state.currentQuestionIndex += 1;
+                        renderExam();
+                    } else if (state.currentSection < SECTIONS.length - 1) {
+                        switchSection(state.currentSection + 1);
+                    } else {
+                        const unanswered = getTotalUnanswered();
+                        openModal(
+                            'Kumpulkan Ujian',
+                            `Masih ada ${unanswered} soal yang belum terjawab dari total ${QUESTIONS.length} soal. Yakin ingin mengumpulkan sekarang?`,
+                            submitExam
+                        );
+                    }
+                });
+
+                document.getElementById('btn-open-submit').addEventListener('click', () => {
+                    const unanswered = getTotalUnanswered();
+                    openModal(
+                        'Kumpulkan Ujian',
+                        `Masih ada ${unanswered} soal yang belum terjawab dari total ${QUESTIONS.length} soal. Yakin ingin mengumpulkan sekarang?`,
+                        submitExam
+                    );
+                });
+
+                document.getElementById('modal-cancel').addEventListener('click', closeModal);
+                document.getElementById('modal-confirm').addEventListener('click', () => {
+                    const fn = state.pendingAction;
+                    closeModal();
+                    if (typeof fn === 'function') fn();
+                });
+
+                ['contextmenu', 'copy', 'cut', 'paste', 'dragstart'].forEach(evt => {
+                    document.addEventListener(evt, e => {
+                        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                        if (tag !== 'input' && tag !== 'textarea') {
+                            e.preventDefault();
+                        }
+                    });
+                });
+
+                document.addEventListener('keydown', e => {
+                    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea') return;
+                    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v', 'a', 'u', 's'].includes(e.key.toLowerCase())) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
