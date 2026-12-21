@@ -235,7 +235,9 @@
                 { id: 'chokai', title: '聴解', count: 12 },
                 { id: 'dokkai', title: '読解', count: 12 }
             ];
-
+            const blankParen = (widthClass = 'w-16') =>
+                `(<span class="inline-block ${widthClass} align-baseline"></span>)`;
+            
             const QUESTIONS = [
                 // 文字・語彙 (15 soal: nomor 1-5 soal gambar)
                 {
@@ -268,10 +270,10 @@
                 {
                     id: 4,
                     section: 0,
-                    prompt: '<span class="text-xs font-normal text-slate-500">Isi pada bagian (         ) dengan jawaban yang tepat.</span><div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">ちょっと 道に（   ）、おくれます。</div>',
+                    prompt: '<span class="text-xs font-normal text-slate-500">Isi pada bagian (<span class="inline-block w-14 align-baseline"></span>) dengan jawaban yang tepat.</span><div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">ちょっと 道に (<span class="inline-block w-16 align-baseline"></span>)、おくれます。</div>',
                     options: ['まがって', 'わすれて', 'まよって', 'わたって'],
-                    answer: 1,
-                    explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.'
+                    answer: 2,
+                    explain: '道に迷う (みちにまよう) berarti tersesat di jalan, sehingga jawaban yang tepat adalah まよって.'
                 },
                 { id: 5, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">らいしゅう</u> の どようびに りょこうします。', options: ['先週', '来週', '今週', '毎週'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
                 { id: 6, section: 0, prompt: '<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold">らいしゅう</u> の どようびに りょこうします。', options: ['先週', '来週', '今週', '毎週'], answer: 1, explain: 'らいしゅう (raishuu) berarti minggu depan, ditulis 来週.' },
