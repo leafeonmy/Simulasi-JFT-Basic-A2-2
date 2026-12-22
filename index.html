@@ -84,7 +84,6 @@
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
         <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <!-- Badge Simulasi kecil sejajar rapat di atas JFT -->
                 <div class="inline-grid grid-rows-[auto_auto] gap-0.5 justify-items-center bg-emerald-700 text-white px-2 py-1 rounded-lg shadow-sm">
                     <span class="text-[7px] font-semibold leading-none tracking-normal uppercase text-emerald-100">Simulasi</span>
                     <span class="text-sm font-extrabold leading-none tracking-normal">JFT</span>
@@ -150,18 +149,14 @@
 
     <!-- Halaman Ujian -->
     <main id="screen-exam" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-24">
-        <!-- Tab Bagian -->
         <div id="section-tabs" class="flex items-center gap-1 mb-2 overflow-x-auto"></div>
 
-        <!-- Layout Navigator Kiri Menurun + Kartu Soal -->
         <div class="flex flex-col sm:flex-row items-start gap-3">
-            <!-- Navigator Nomor Soal (Kecil & Menurun di Kiri) -->
             <aside class="w-full sm:w-auto shrink-0 bg-white rounded-xl border border-emerald-100 p-2 shadow-sm">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1 hidden sm:block">No.</div>
                 <div id="question-number-nav" class="flex flex-row sm:flex-col flex-wrap gap-1 sm:max-h-[65vh] sm:overflow-y-auto sm:pr-0.5"></div>
             </aside>
 
-            <!-- Kartu Soal -->
             <section id="question-card" class="flex-1 w-full bg-white rounded-2xl border border-emerald-100 shadow-sm p-4 sm:p-6 space-y-2.5"></section>
         </div>
     </main>
@@ -226,7 +221,6 @@
         (function () {
             'use strict';
 
-            // Web app URL dari Google Apps Script
             const SPREADSHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxSXX3JxqmuIXy4OFsuaXkb6dDtnHyORFSRVvS_9MsS1hD_2uL7NiuTp5YIgqmCrj4t/exec';
             const PACKAGE_NAME = 'Paket 2';
             const SECTIONS = [
@@ -300,7 +294,7 @@
                     explain: 'かいしゃ (kaisha) berarti perusahaan, ditulis 会社.'
                 },
                 {
-      　            id: 8,
+                    id: 8,
                     section: 0,
                     prompt: '<span class="text-[12px] font-bold text-slate-700">Bagaimana cara membaca kanji yang digaris bawah? Pilihlah hiragana yang tepat.</span><div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">2つ目の しんごうを <u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold"> 左 </u>  に まがって ください。</div>',
                     options: ['みぎ', 'ひだい', 'ひだり', 'ひたり'],
@@ -308,7 +302,7 @@
                     explain: 'ひだり (hidari) berarti kiri, ditulis 左.'
                 },
                 {
-      　            id: 9,
+                    id: 9,
                     section: 0,
                     prompt: '<span class="text-[12px] font-bold text-slate-700">Bagaimana cara membaca kanji yang digaris bawah? Pilihlah hiragana yang tepat.</span><div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">肉と<u class="underline decoration-2 underline-offset-4 decoration-emerald-700 font-bold"> 野菜 </u> は わたしが 買って 行きます。</div>',
                     options: ['やきゅう', 'のさい', 'やさい', 'くだもの'],
@@ -342,51 +336,51 @@
                 // 会話・表現 (12 soal)
                 {
                     id: 13, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: いつも おせわに なって います。<br>B: ${blankParen('w-16')}。</div>`,
-                    options: ['こちらこそ、よろしく おねがいします', 'どういたしまして', 'ごちそうさまでした', 'おやすみなさい'],answer: 0,explain: 'Balasan sopan untuk ucapan terima kasih atas kerja sama adalah こちらこそ、よろしくおねがいします.'
+                    options: ['こちらこそ、よろしく おねがいします', 'どういたしまして', 'ごちそうさまでした', 'おやすみなさい'], answer: 0, explain: 'Balasan sopan untuk ucapan terima kasih atas kerja sama adalah こちらこそ、よろしくおねがいします.'
                 },
-                { 
+                {
                     id: 14, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: ちょっと さむいですね。<br>B: そうですね。${blankParen('w-16')}。</div>`,
-                    options: ['まどを あけましょうか', 'でんきを つけましょうか', 'エアコンを けしましょうか', 'ドアを あけましょうか'], answer: 2, explain: 'Saat terasa dingin, menawarkan untuk mematikan AC (エアコンを けしましょうか) adalah respons yang paling tepat.' 
+                    options: ['まどを あけましょうか', 'でんきを つけましょうか', 'エアコンを けしましょうか', 'ドアを あけましょうか'], answer: 2, explain: 'Saat terasa dingin, menawarkan untuk mematikan AC (エアコンを けしましょうか) adalah respons yang paling tepat.'
                 },
-                { 
+                {
                     id: 15, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: にほんごの べんきょうは どうですか。<br>B: むずかしいですが、${blankParen('w-16')}。</div>`,
-                    options: ['つまらないです', 'きらいです', 'ねむいです', 'おもしろいです'], answer: 3, explain: 'Kata sambung が (tetapi) menghubungkan hal sulit dengan hal positif: おもしろいです.' 
+                    options: ['つまらないです', 'きらいです', 'ねむいです', 'おもしろいです'], answer: 3, explain: 'Kata sambung が (tetapi) menghubungkan hal sulit dengan hal positif: おもしろいです.'
                 },
-                { 
+                {
                     id: 16, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: きのうは ありがとうございました。<br>B: ${blankParen('w-16')}また あそびに きてくださいね。</div>`,
-                    options: ['いいえ、どういたしまして', 'すみません', 'いただきます', 'いってきます'], answer: 0, explain: 'Balasan untuk ありがとうございました adalah いいえ、どういたしまして.' 
+                    options: ['いいえ、どういたしまして', 'すみません', 'いただきます', 'いってきます'], answer: 0, explain: 'Balasan untuk ありがとうございました adalah いいえ、どういたしまして.'
                 },
-                { 
+                {
                     id: 17, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: ここで しゃしんを とっても いいですか。<br>B: すみません、ここは ${blankParen('w-16')}。</div>`,
-                    options: ['いいですよ', 'だめなんです', 'すきです', 'じょうずです'], answer: 1, explain: 'Kata すみません mengisyaratkan penolakan sopan: だめなんです.' 
+                    options: ['いいですよ', 'だめなんです', 'すきです', 'じょうずです'], answer: 1, explain: 'Kata すみません mengisyaratkan penolakan sopan: だめなんです.'
                 },
-                { 
+                {
                     id: 18, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: コーヒーは いかがですか。<br>B: ありがとうございます。${blankParen('w-16')}。</div>`,
-                    options: ['いってきます', 'おかえりなさい', 'いただきます', 'おつかれさまです'], answer: 2, explain: 'Saat menerima makanan/minuman, ucapkan いただきます.' 
+                    options: ['いってきます', 'おかえりなさい', 'いただきます', 'おつかれさまです'], answer: 2, explain: 'Saat menerima makanan/minuman, ucapkan いただきます.'
                 },
-                { 
+                {
                     id: 19, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: もう すぐ かいぎの じかんですよ。<br>B: あっ、ほんとうですね。${blankParen('w-16')}。</div>`,
-                    options: ['ゆっくり しましょう', 'かえりましょう', 'やすみましょう', 'いそぎましょう'], answer: 3, explain: 'Karena rapat hampir mulai, respons yang tepat adalah いそぎましょう (ayo bergegas).' 
+                    options: ['ゆっくり しましょう', 'かえりましょう', 'やすみましょう', 'いそぎましょう'], answer: 3, explain: 'Karena rapat hampir mulai, respons yang tepat adalah いそぎましょう (ayo bergegas).'
                 },
-                { 
+                {
                     id: 20, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: おさきに しつれいします。<br>B: ${blankParen('w-16')}。</div>`,
-                    options: ['おつかれさまでした', 'はじめまして', 'おめでとうございます', 'おだいじに'], answer: 0, explain: 'Balasan untuk rekan yang pulang lebih dulu adalah おつかれさまでした.' 
+                    options: ['おつかれさまでした', 'はじめまして', 'おめでとうございます', 'おだいじに'], answer: 0, explain: 'Balasan untuk rekan yang pulang lebih dulu adalah おつかれさまでした.'
                 },
-                { 
+                {
                     id: 21, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: かぜを ひいて しまいました。<br>B: それは いけませんね。${blankParen('w-16')}。</div>`,
-                    options: ['おめでとうございます', 'おだいじに', 'いらっしゃいませ', 'ごめんください'], answer: 1, explain: 'Ucapan untuk orang yang sedang sakit adalah おだいじに (semoga lekas sembuh).' 
+                    options: ['おめでとうございます', 'おだいじに', 'いらっしゃいませ', 'ごめんください'], answer: 1, explain: 'Ucapan untuk orang yang sedang sakit adalah おだいじに (semoga lekas sembuh).'
                 },
-                { 
+                {
                     id: 22, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: この ケーキ、とても おいしいですね。<br>B: そうですか。${blankParen('w-16')}。</div>`,
-                    options: ['まずいです', 'にくいです', 'よかったら、もう ひとつ どうぞ', 'きらいです'], answer: 2, explain: 'Menawarkan tambahan kue secara sopan: よかったら、もうひとつどうぞ.' 
+                    options: ['まずいです', 'にくいです', 'よかったら、もう ひとつ どうぞ', 'きらいです'], answer: 2, explain: 'Menawarkan tambahan kue secara sopan: よかったら、もうひとつどうぞ.'
                 },
-                { 
+                {
                     id: 23, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: あしたの テスト、がんばって ください。<br>B: はい、${blankParen('w-16')}。</div>`,
-                    options: ['どういたしまして', 'しつれいします', 'ごちそうさま', 'がんばります'], answer: 3, explain: 'Balasan untuk がんばってください adalah がんばります.' 
+                    options: ['どういたしまして', 'しつれいします', 'ごちそうさま', 'がんばります'], answer: 3, explain: 'Balasan untuk がんばってください adalah がんばります.'
                 },
-                { 
+                {
                     id: 24, section: 1, prompt: `Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: あしたの テスト、がんばって ください。<br>B: はい、${blankParen('w-16')}。</div>`,
-                    options: ['どういたしまして', 'しつれいします', 'ごちそうさま', 'がんばります'], answer: 3, explain: 'Balasan untuk がんばってください adalah がんばります.' 
+                    options: ['どういたしまして', 'しつれいします', 'ごちそうさま', 'がんばります'], answer: 3, explain: 'Balasan untuk がんばってください adalah がんばります.'
                 },
 
                 // 聴解 (12 soal)
@@ -599,23 +593,23 @@
             }
 
             function renderSectionTabs() {
-    const container = document.getElementById('section-tabs');
-    if (!container) return;
-    container.innerHTML = SECTIONS.map((sec, idx) => {
-        const isActive = idx === state.currentSection;
-        const isLocked = state.lockedSections.has(idx);
-        let cls = 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300';
-        if (isActive) {
-            cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
-        } else if (isLocked) {
-            cls = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
-        }
-        return `
-            <button type="button" data-sec="${idx}" ${isLocked ? 'disabled' : ''} class="jp-text shrink-0 whitespace-nowrap px-5 py-1.5 rounded-full border text-xs sm:text-sm font-bold transition ${cls}">
-                ${sec.title}
-            </button>
-        `;
-    }).join('');
+                const container = document.getElementById('section-tabs');
+                if (!container) return;
+                container.innerHTML = SECTIONS.map((sec, idx) => {
+                    const isActive = idx === state.currentSection;
+                    const isLocked = state.lockedSections.has(idx);
+                    let cls = 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300';
+                    if (isActive) {
+                        cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                    } else if (isLocked) {
+                        cls = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+                    }
+                    return `
+                        <button type="button" data-sec="${idx}" ${isLocked ? 'disabled' : ''} class="jp-text shrink-0 whitespace-nowrap px-5 py-1.5 rounded-full border text-xs sm:text-sm font-bold transition ${cls}">
+                            ${sec.title}
+                        </button>
+                    `;
+                }).join('');
 
                 container.querySelectorAll('button[data-sec]').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -699,26 +693,24 @@
                 }
             }
 
-           function formatReviewPrompt(q) {
-    if (q.section !== 1) return q.prompt;
-    const tmp = document.createElement('div');
-    tmp.innerHTML = q.prompt;
+            function formatReviewPrompt(q) {
+                if (q.section !== 1) return q.prompt;
+                const tmp = document.createElement('div');
+                tmp.innerHTML = q.prompt;
 
-    // Ubah kotak dialog di dalam prompt menjadi blok biasa agar tidak menelan kartu berikutnya
-    tmp.querySelectorAll('div').forEach((div) => {
-        const span = document.createElement('span');
-        span.className = 'block mt-1.5 text-slate-700 font-normal';
-        span.innerHTML = div.innerHTML;
-        div.replaceWith(span);
-    });
+                tmp.querySelectorAll('div').forEach((div) => {
+                    const span = document.createElement('span');
+                    span.className = 'block mt-1.5 text-slate-700 font-normal';
+                    span.innerHTML = div.innerHTML;
+                    div.replaceWith(span);
+                });
 
-    tmp.querySelectorAll('strong, b').forEach((el) => {
-        el.replaceWith(...el.childNodes);
-    });
+                tmp.querySelectorAll('strong, b').forEach((el) => {
+                    el.replaceWith(...el.childNodes);
+                });
 
-    return tmp.innerHTML;
-}
-
+                return tmp.innerHTML;
+            }
 
             function renderResultReview(sectionFilterIdx) {
                 const headerEl = document.getElementById('result-review-header');
@@ -745,7 +737,7 @@
                                 <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? 'Benar' : 'Salah'}</span>
                             </div>
                             ${q.imageSvg ? `<div class="py-1">${q.imageSvg}</div>` : ''}
-                            <p class="jp-text text-sm font-semibold text-slate-900">${q.prompt}</p>
+                            <p class="jp-text text-sm font-semibold text-slate-900">${formatReviewPrompt(q)}</p>
                             <p class="text-xs text-slate-600">
                                 Jawaban Anda: <strong>${userAns !== undefined ? `${userAns + 1}. ${q.options[userAns]}` : 'Tidak dijawab'}</strong> •
                                 Kunci: <strong class="text-emerald-700">${q.answer + 1}. ${q.options[q.answer]}</strong>
@@ -870,13 +862,6 @@
                 });
             }
 
-            {
-                ${q.audioSrc ? `
-                <div class="space-y-1.5">
-                <p class="text-xs sm:text-sm font-semibold text-slate-700">Dengarkan audio dan jawab pertanyaan yang benar.</p>
-                <audio controls preload="metadata" src="${q.audioSrc}" class="w-full"></audio>
-                </div>
-                ` : ''}
             function renderQuestionCard() {
                 const card = document.getElementById('question-card');
                 const qs = getSectionQuestions(state.currentSection);
@@ -889,16 +874,19 @@
                 let audioBlock = '';
                 if (sec.id === 'chokai') {
                     audioBlock = `
-                        <div class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                            <button type="button" id="btn-play-audio" ${plays >= 2 || isPlaying ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold transition">
-                                <span>${isPlaying ? 'Memutar...' : 'Putar'}</span>
-                            </button>
-                            <span class="text-xs font-bold text-emerald-900 tabular-nums">${plays}/2</span>
-                            <div class="audio-wave ${isPlaying ? 'playing' : ''} flex items-end gap-0.5 h-5 ml-1">
-                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
-                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
-                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
-                                <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                        <div class="space-y-1.5">
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700">Dengarkan audio dan jawab pertanyaan yang benar.</p>
+                            <div class="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <button type="button" id="btn-play-audio" ${plays >= 2 || isPlaying ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white text-xs font-bold transition">
+                                    <span>${isPlaying ? 'Memutar...' : 'Putar'}</span>
+                                </button>
+                                <span class="text-xs font-bold text-emerald-900 tabular-nums">${plays}/2</span>
+                                <div class="audio-wave ${isPlaying ? 'playing' : ''} flex items-end gap-0.5 h-5 ml-1">
+                                    <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                    <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                    <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                    <span class="w-1 bg-emerald-600 rounded-full h-1.5"></span>
+                                </div>
                             </div>
                         </div>
                     `;
