@@ -340,7 +340,12 @@
                     explain: 'のみもの (nomimono) berarti minuman, ditulis 飲み物.'
                 },
                 // 会話・表現 (12 soal)
-                { id: 16, section: 1, prompt: 'Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug"><span>A: いつも おせわに なって います。</span><br>B: （   ）。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-normal text-slate-900 leading-tight">', options: ['こちらこそ、よろしく おねがいします', 'どういたしまして', 'ごちそうさまでした', 'おやすみなさい'], answer: 0, explain: 'Balasan sopan untuk ucapan terima kasih atas kerja sama adalah こちらこそ、よろしくおねがいします.' },
+                { id: 16, section: 1, prompt: 'Bacalah dialog tersebut dan pilihlah frasa yang paling tepat.<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-normal text-slate-600 leading-snug">A: いつも おせわに なって います。<br>B: （   ）。</div>',
+    options: ['こちらこそ、よろしく おねがいします', 'どういたしまして', 'ごちそうさまでした', 'おやすみなさい'],
+    answer: 0,
+    explain: 'Balasan sopan untuk ucapan terima kasih atas kerja sama adalah こちらこそ、よろしくおねがいします.'
+},
+
 
                 { id: 18, section: 1, prompt: 'A: ちょっと さむいですね。<br>B: そうですね。（   ）。', options: ['まどを あけましょうか', 'でんきを つけましょうか', 'エアコンを けしましょうか', 'ドアを あけましょうか'], answer: 2, explain: 'Saat terasa dingin, menawarkan untuk mematikan AC (エアコンを けしましょうか) adalah respons yang paling tepat.' },
                 { id: 19, section: 1, prompt: 'A: にほんごの べんきょうは どうですか。<br>B: むずかしいですが、（   ）。', options: ['つまらないです', 'きらいです', 'ねむいです', 'おもしろいです'], answer: 3, explain: 'Kata sambung が (tetapi) menghubungkan hal sulit dengan hal positif: おもしろいです.' },
@@ -665,10 +670,24 @@
 
            function formatReviewPrompt(q) {
     if (q.section !== 1) return q.prompt;
-    return q.prompt
-        .replace(/<\/?strong>/gi, '')
-        .replace(/<div[^>]*>([\s\S]*?)<\/div>/gi, '<span class="block mt-1 text-slate-700 font-normal">$1</span>');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = q.prompt;
+
+    // Ubah kotak dialog di dalam prompt menjadi blok biasa agar tidak menelan kartu berikutnya
+    tmp.querySelectorAll('div').forEach((div) => {
+        const span = document.createElement('span');
+        span.className = 'block mt-1.5 text-slate-700 font-normal';
+        span.innerHTML = div.innerHTML;
+        div.replaceWith(span);
+    });
+
+    tmp.querySelectorAll('strong, b').forEach((el) => {
+        el.replaceWith(...el.childNodes);
+    });
+
+    return tmp.innerHTML;
 }
+
 
             function renderResultReview(sectionFilterIdx) {
                 const headerEl = document.getElementById('result-review-header');
