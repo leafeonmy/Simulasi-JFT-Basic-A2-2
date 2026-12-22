@@ -870,12 +870,13 @@
                 });
             }
 
-            ${q.audioSrc ? `
-    <div class="space-y-1.5">
-        <p class="text-xs sm:text-sm font-semibold text-slate-700">Dengarkan audio dan jawab pertanyaan yang benar.</p>
-        <audio controls preload="metadata" src="${q.audioSrc}" class="w-full"></audio>
-    </div>
-` : ''}
+            {
+                ${q.audioSrc ? `
+                <div class="space-y-1.5">
+                <p class="text-xs sm:text-sm font-semibold text-slate-700">Dengarkan audio dan jawab pertanyaan yang benar.</p>
+                <audio controls preload="metadata" src="${q.audioSrc}" class="w-full"></audio>
+                </div>
+                ` : ''}
             function renderQuestionCard() {
                 const card = document.getElementById('question-card');
                 const qs = getSectionQuestions(state.currentSection);
