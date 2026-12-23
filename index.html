@@ -445,12 +445,20 @@
                     explain: 'Pengirim menunggu di lobi lantai 1 (1かいのロビー).'
                 },
                 {
+                {
                     id: 41,
                     section: 3,
-                    prompt: '日記を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">にちようび、かぞくと こうえんで サッカーを しました。とても たのしかったです。それから レストランで ラーメンを たべました。</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">にちようびに なにを しましたか。</div>',
-                    options: ['サッカーをして、ラーメンを食べた', 'えいがを見た', 'べんきょうした', 'かいものをした'],
-                    answer: 0,
-                    explain: 'Penulis bermain sepak bola lalu makan ramen di restoran.'
+                    prompt: '<span class="text-[12px] font-extrabold text-slate-950">Baca teks di bawah ini dan jawab pertanyaannya.</span>',
+                    imageSvg: `
+                        <div class="w-full space-y-2 text-left">
+                        <div class="flex justify-center">
+                        <img src="foto/soal-41.jpg" alt="Ilustrasi soal 41" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-39.jpg';" class="w-full max-w-xl h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">
+                    </div>
+                        <p class="jp-text text-[12px] sm:text-sm font-bold text-slate-900 leading-tight">ミンさんに ついて 正しい ものは どれですか。</p>
+                    </div>`,
+                    options: ['仕事は もう ぜんぶ わかる','ハノイで 働いて いる','休みの 日に 友だちと サッカーを する','しゅみは 料理だ'],
+                    answer: 2,
+                    explain: 'Pengirim menunggu di lobi lantai 1 (1かいのロビー).'
                 },
                 {
                     id: 42,
