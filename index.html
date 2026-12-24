@@ -523,19 +523,33 @@
                 {
                     id: 47,
                     section: 3,
-                    prompt: 'メモを読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「れいぞうこに プリンが あります。わたしの ですから、たべないで ください。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">プリンを たべても いいですか。</div>',
-                    options: ['はい、食べてください', '半分だけ食べてください', 'いいえ、食べてはいけません', 'わかりません'],
-                    answer: 2,
-                    explain: 'Pesan melarang memakan puding tersebut (たべないでください).'
+                    prompt: '<span class="text-[12px] font-extrabold text-slate-950">Anda sedang membaca daftar kelas di pusat komunitas.</span>',
+                    imageSvg: `
+                        <div class="w-full space-y-2 text-left">
+                        <div class="flex justify-center">
+                        <img src="foto/soal-47.jpg" alt="Ilustrasi soal 47" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-47.jpg';" class="w-full max-w-xl h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">
+                    </div>
+                        <p class="jp-text text-[12px] sm:text-sm font-bold text-slate-900 leading-tight">ペットボトルを 出す 前に 何を しますか。</p>
+                    </div>`,
+                    options: ['紙と いっしょに 出す','ふたと ラベルを とって、中を あらう','小さく 切る','そうむ部に 連絡する'],
+                    answer: 1,
+                    explain: 'Sebelum membuang sampah ペットボトル　apa yang dilakukan. Jawaban yang benar ふたと ラベルを とって、中を あらう.'
                 },
                 {
                     id: 48,
                     section: 3,
-                    prompt: '手紙を読んでください。<div class="mt-0.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-normal text-slate-800 leading-tight">「らいげつ とうきょうへ いきます。ぜひ いっしょに ごはんを たべましょう。」</div><div class="mt-0.5 pt-1 border-t border-slate-100 font-bold text-slate-900 leading-tight">この ひとは いつ とうきょうへ いきますか。</div>',
-                    options: ['今月', '先月', '来年', '来月'],
-                    answer: 3,
-                    explain: 'らいげつ (raigetsu) berarti bulan depan.'
-                }
+                    prompt: '<span class="text-[12px] font-extrabold text-slate-950">Anda sedang membaca daftar kelas di pusat komunitas.</span>',
+                    imageSvg: `
+                        <div class="w-full space-y-2 text-left">
+                        <div class="flex justify-center">
+                        <img src="foto/soal-48.jpg" alt="Ilustrasi soal 48" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-48.jpg';" class="w-full max-w-xl h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">
+                    </div>
+                        <p class="jp-text text-[12px] sm:text-sm font-bold text-slate-900 leading-tight">水曜日に 出せる ものは どれですか。</p>
+                    </div>`,
+                    options: ['大きい ごみ','かんと もえる ごみ','ペットボトルだけ','ペットボトルと かん'],
+                    answer: 1,
+                    explain: 'Hari rabu sampah apa yang boleh dibuang adalah かんと もえる ごみ.'
+                },
             ];
 
             const state = {
