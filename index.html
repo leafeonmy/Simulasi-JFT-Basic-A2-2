@@ -419,7 +419,7 @@
                     section: 3,
                     prompt: '<span class="text-[12px] font-extrabold text-slate-950">Baca teks di bawah ini dan jawab pertanyaannya.</span>',
                     imageSvg: `
-                        <div class="w-full mt-4 space-y-2 text-left">
+                        <div class="w-full space-y-2 text-left">
                         <div class="flex justify-center">
                         <img src="foto/soal-39.jpg" alt="Ilustrasi soal 39" onerror="this.onerror=null;this.src='https://placehold.co/280x120/ecfdf5/065f46?text=foto/soal-39.jpg';" class="w-full max-w-xl h-auto rounded-xl border border-emerald-100 bg-emerald-50/40 object-contain">
                     </div>
@@ -962,7 +962,7 @@
                     ${audioBlock}
                     <p class="text-[12px] font-bold text-slate-700 leading-relaxed">${q.prompt}</p>
 
-                    ${q.imageSvg ? `<div class="flex justify-center py-2">${q.imageSvg}</div>` : ''}
+                    ${q.imageSvg ? `<div class="flex justify-center py-0">${q.imageSvg}</div>` : ''}
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         ${q.options.map((opt, idx) => {
